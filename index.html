@@ -210,21 +210,22 @@
       <div class="container contact-layout">
         <div class="contact-copy"><p class="eyebrow">Start with a conversation</p><h2>Tell us what you need off your plate.</h2><p>Whether you need one reliable VA or help coordinating a few different responsibilities, let's start by understanding your business and the work that needs support.</p>
           <div class="contact-details">
-            <a class="contact-detail" href="mailto:noblezamaribelle@gmail.com"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg>noblezamaribelle@gmail.com</a>
+            <a class="contact-detail" href="mailto:hello.field2desk@outlook.com"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg>hello.field2desk@outlook.com</a>
             <a class="contact-detail" href="https://www.linkedin.com/company/144131146/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M5.2 3.5a2.2 2.2 0 1 1 0 4.4 2.2 2.2 0 0 1 0-4.4ZM3.4 9.4H7v11.2H3.4V9.4Zm5.8 0h3.4v1.5h.1c.5-.9 1.6-1.9 3.4-1.9 3.6 0 4.3 2.3 4.3 5.3v6.3h-3.6V15c0-1.3 0-3-1.9-3s-2.2 1.4-2.2 2.9v5.7H9.2V9.4Z"/></svg>Connect with us on LinkedIn</a>
             <a class="contact-detail" href="https://www.facebook.com/profile.php?id=61595046637750" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M13.5 21v-8h2.7l.4-3.1h-3.1v-2c0-.9.3-1.5 1.6-1.5h1.7V3.6c-.3 0-1.4-.1-2.6-.1-2.6 0-4.4 1.6-4.4 4.5v1.9H7v3.1h2.8v8h3.7Z"/></svg>Visit our Facebook page</a>
           </div>
         </div>
-        <div class="contact-card"><h3>Tell us about your business</h3><p>Share a few details. Your email application will open with your message ready to send.</p>
-          <form class="contact-form" id="inquiryForm">
+        <div class="contact-card"><h3>Tell us about your business</h3><p>Share a few details and your inquiry will be sent directly to the Field2Desk team.</p>
+          <form class="contact-form" id="inquiryForm" action="https://formspree.io/f/mqpbqggo" method="POST">
             <label class="honeypot" aria-hidden="true">Leave this field empty<input name="website" tabindex="-1" autocomplete="off"></label>
+            <input type="hidden" name="_subject" value="New Field2Desk website inquiry">
             <div class="field"><label for="name">Your name</label><input id="name" name="name" autocomplete="name" required placeholder="Name"></div>
             <div class="field"><label for="company">Business name</label><input id="company" name="company" autocomplete="organization" placeholder="Company or business"></div>
             <div class="field"><label for="email">Work email</label><input id="email" name="email" type="email" autocomplete="email" required placeholder="you@company.com"></div>
             <div class="field"><label for="support">What kind of support are you looking for?</label><select id="support" name="support"><option value="Not sure yet">I'm still figuring that out</option><option>Virtual and administrative assistance</option><option>Customer service and phone support</option><option>Scheduling, dispatch, and operations</option><option>Social media and content support</option><option>Email marketing and lead generation</option><option>Recruitment and team support</option><option>Multiple areas of support</option></select></div>
             <div class="field"><label for="message">Tell us a little about what you need</label><textarea id="message" name="message" placeholder="What work would you like help with? What hours do you have in mind?"></textarea></div>
-            <button class="button" type="submit">Prepare my inquiry</button>
-            <p class="form-note">This form opens an email draft; it does not submit or store information on this website.</p><p class="form-status" id="formStatus" role="status" aria-live="polite"></p>
+            <button class="button" type="submit" id="inquirySubmit">Send inquiry</button>
+            <p class="form-note">Your details will be sent securely to the Field2Desk inquiry inbox. We will follow up using the email address you provide.</p><p class="form-status" id="formStatus" role="status" aria-live="polite"></p>
           </form>
           <div style="margin-top:16px"><a class="text-link" href="https://calendly.com/noblezamaribelle/30min" target="_blank" rel="noopener" style="font-size:.85rem">Prefer to schedule a conversation? Use our calendar.</a></div>
         </div>
@@ -247,13 +248,38 @@
     document.getElementById('year').textContent=new Date().getFullYear();
     const backTop=document.getElementById('backTop');
     window.addEventListener('scroll',()=>backTop.classList.toggle('visible',window.scrollY>550),{passive:true});
-    document.getElementById('inquiryForm').addEventListener('submit',event=>{
-      event.preventDefault();const form=event.currentTarget;const status=document.getElementById('formStatus');
-      if(form.elements.website.value){status.textContent='Unable to prepare this inquiry.';return;}
-      const data=new FormData(form);const subject=encodeURIComponent('Field2Desk website inquiry - '+(data.get('support')||'Business support'));
-      const body=encodeURIComponent('Name: '+data.get('name')+'\nBusiness: '+(data.get('company')||'Not provided')+'\nEmail: '+data.get('email')+'\nSupport needed: '+data.get('support')+'\n\nDetails:\n'+(data.get('message')||'Not provided'));
-      status.textContent='Your email application should open with the inquiry details. Please review and send the message.';
-      window.location.href='mailto:noblezamaribelle@gmail.com?subject='+subject+'&body='+body;
+    const inquiryForm=document.getElementById('inquiryForm');
+    inquiryForm.addEventListener('submit',async event=>{
+      event.preventDefault();
+      const form=event.currentTarget;
+      const status=document.getElementById('formStatus');
+      const submitButton=document.getElementById('inquirySubmit');
+      if(form.elements.website.value){status.textContent='We could not submit this inquiry. Please try again.';return;}
+      if(!form.reportValidity()) return;
+      const originalButtonText=submitButton.textContent;
+      submitButton.disabled=true;
+      submitButton.textContent='Sending…';
+      status.textContent='Sending your inquiry…';
+      try{
+        const response=await fetch(form.action,{
+          method:'POST',
+          body:new FormData(form),
+          headers:{'Accept':'application/json'}
+        });
+        if(response.ok){
+          form.reset();
+          status.textContent='Thank you. Your inquiry has been sent to Field2Desk. We will be in touch soon.';
+        }else{
+          let message='We could not send your inquiry right now. Please email hello.field2desk@outlook.com.';
+          try{const result=await response.json();if(result.errors&&result.errors.length)message=result.errors.map(item=>item.message).join(' ');}catch(_error){}
+          status.textContent=message;
+        }
+      }catch(_error){
+        status.textContent='A connection issue prevented submission. Please email hello.field2desk@outlook.com and we will be happy to help.';
+      }finally{
+        submitButton.disabled=false;
+        submitButton.textContent=originalButtonText;
+      }
     });
   </script>
 </body>
